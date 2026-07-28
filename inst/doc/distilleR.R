@@ -22,7 +22,7 @@ knitr::opts_chunk$set(
 
 ## ----instanceUrlExample2, eval=FALSE------------------------------------------
 # projects <- getProjects(
-#   token = token,
+#   distillerToken = distillerToken,
 #   distillerInstanceUrl = "<your_distiller_instance_url>"
 # )
 
@@ -59,4 +59,38 @@ knitr::opts_chunk$set(
 #   distillerToken = token)
 # 
 # print(head(report))
+
+## ----getReportAsync, eval=FALSE-----------------------------------------------
+# projectId_ <- 1234
+# reportId_ <- 567
+# 
+# job <- getReportAsync(
+#   projectId = projectId_,
+#   reportId = reportId_,
+#   format = "csv",
+#   distillerToken = token)
+# 
+# print(job)
+
+## ----getReportAsyncOutput, eval=FALSE-----------------------------------------
+# # A tibble: 1 × 3
+#   token                                status  duplicate
+#   <chr>                                <chr>   <lgl>
+# 1 e515528e-ce65-44a3-88c3-29207a39e732 pending FALSE
+
+## ----getAsyncReportStatus, eval=FALSE-----------------------------------------
+# jobToken <- job$token
+# 
+# jobStatus <- getAsyncReportStatus(jobToken = jobToken)
+# 
+# print(jobStatus)
+
+## ----getAsyncReportStatusOutput, eval=FALSE-----------------------------------
+# # A tibble: 1 × 7
+#   token                                status    created_at      finished_at downstream_status error result_url
+#   <chr>                                <chr>     <chr>           <chr>                   <int> <chr> <chr>
+# 1 e515538e-cc65-44e3-88b3-29207a99e735 succeeded 2026-07-02T14:… 2026-07-02…               200 NA    /jobs/e51…
+
+## ----getAsyncReportResult, eval=FALSE-----------------------------------------
+# jobResult <- getAsyncReportResult(jobToken = jobToken, format = "csv")
 

@@ -417,7 +417,7 @@ instance URL in one of two ways:</p>
 <p>If you prefer to store the URL in the <code>.Renviron</code> file,
 add your DistillerSR instance URL in the following format:</p>
 <p><code>DISTILLER_INSTANCE_URL=&lt;your_distiller_instance_url&gt;</code></p>
-<p>After saving the file, R will automatically read the API key on
+<p>After saving the file, R will automatically read the instance URL on
 startup.</p>
 <p>Alternatively, you can provide the instance URL directly in the
 <code>distillerInstanceUrl</code> argument of functions that require it.
@@ -429,7 +429,7 @@ example:</p>
 <span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>)</span></code></pre></div>
 <p>or</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>projects <span class="ot">&lt;-</span> <span class="fu">getProjects</span>(</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="at">token =</span> token,</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="at">distillerToken =</span> distillerToken,</span>
 <span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">distillerInstanceUrl =</span> <span class="st">&quot;&lt;your_distiller_instance_url&gt;&quot;</span></span>
 <span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>)</span></code></pre></div>
 </div>
@@ -482,7 +482,9 @@ can retrieve the list of associated reports with the
 <div id="getting-a-specific-report" class="section level2">
 <h2>Getting a specific report</h2>
 <p>You can retrieve a specific report with the <code>getReport()</code>
-function by specifying a project ID and a report ID, as follows:</p>
+function by specifying a project ID and a report ID, as follows. The
+<code>format</code> parameter must reflect the original report format;
+it can be either ‘excel’ or ‘csv’.</p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>projectId_ <span class="ot">&lt;-</span> <span class="dv">1234</span></span>
 <span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>reportId_ <span class="ot">&lt;-</span> <span class="dv">567</span></span>
 <span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a></span>
@@ -496,6 +498,55 @@ function by specifying a project ID and a report ID, as follows:</p>
 <p>Note that for very large reports, CSV files are generally a better
 choice. Exporting to Excel may cause issues when tables exceed one
 million rows, whereas CSV handles large datasets more reliably.</p>
+</div>
+<div id="getting-a-specific-report-asynchronously" class="section level2">
+<h2>Getting a specific report asynchronously</h2>
+<p>DistillerSR also supports an asynchronous mechanism for retrieving
+reports. This functionality is available through the
+<strong>distilleR</strong> package and can be accessed using the
+<code>getReportAsync()</code>, <code>getAsyncReportStatus()</code>, and
+<code>getAsyncReportResult()</code> methods.</p>
+<p>An asynchronous report retrieval job can be initiated using the
+<code>getReportAsync()</code> function, as demonstrated in the following
+example:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>projectId_ <span class="ot">&lt;-</span> <span class="dv">1234</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>reportId_ <span class="ot">&lt;-</span> <span class="dv">567</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>job <span class="ot">&lt;-</span> <span class="fu">getReportAsync</span>(</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>  <span class="at">projectId =</span> projectId_,</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  <span class="at">reportId =</span> reportId_,</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>  <span class="at">format =</span> <span class="st">&quot;csv&quot;</span>,</span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>  <span class="at">distillerToken =</span> token)</span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="fu">print</span>(job)</span></code></pre></div>
+<p>The function initiates an asynchronous job and returns a dataframe
+containing metadata about the submitted job, including a unique job
+token that can be used to monitor its status and retrieve the
+results:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="co"># A tibble: 1 × 3</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  token                                status  duplicate</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="sc">&lt;</span>chr<span class="sc">&gt;</span>                                <span class="er">&lt;</span>chr<span class="sc">&gt;</span>   <span class="er">&lt;</span>lgl<span class="sc">&gt;</span>    </span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="dv">1</span> e515528e<span class="sc">-</span>ce65<span class="dv">-44</span>a3<span class="dv">-88</span>c3<span class="dv">-29207</span>a39e732 pending <span class="cn">FALSE</span></span></code></pre></div>
+<p>To monitor the progress of a submitted report job, use the
+<code>getAsyncReportStatus()</code> function. An example is provided
+below:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>jobToken <span class="ot">&lt;-</span> job<span class="sc">$</span>token</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>jobStatus <span class="ot">&lt;-</span> <span class="fu">getAsyncReportStatus</span>(<span class="at">jobToken =</span> jobToken)</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="fu">print</span>(jobStatus)</span></code></pre></div>
+<p>The function returns a dataframe containing metadata about the status
+of the submitted job:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="co"># A tibble: 1 × 7</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  token                                status    created_at      finished_at downstream_status error result_url</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  <span class="sc">&lt;</span>chr<span class="sc">&gt;</span>                                <span class="er">&lt;</span>chr<span class="sc">&gt;</span>     <span class="er">&lt;</span>chr<span class="sc">&gt;</span>           <span class="er">&lt;</span>chr<span class="sc">&gt;</span>                   <span class="er">&lt;</span>int<span class="sc">&gt;</span> <span class="er">&lt;</span>chr<span class="sc">&gt;</span> <span class="er">&lt;</span>chr<span class="sc">&gt;</span>     </span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="dv">1</span> e515538e<span class="sc">-</span>cc65<span class="fl">-44e3</span><span class="dv">-88</span>b3<span class="dv">-29207</span>a99e735 succeeded <span class="dv">2026-07-02</span>T14<span class="sc">:</span>… <span class="dv">2026-07-02</span>…               <span class="dv">200</span> <span class="cn">NA</span>    <span class="sc">/</span>jobs<span class="sc">/</span>e51…</span></code></pre></div>
+<p>When the job status indicates successful completion, the resulting
+report can be obtained using the <code>getAsyncReportResult()</code>
+function, as demonstrated below. The <code>format</code> parameter must
+reflect the original report format; it can be either ‘excel’ or
+‘csv’.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>jobResult <span class="ot">&lt;-</span> <span class="fu">getAsyncReportResult</span>(<span class="at">jobToken =</span> jobToken, <span class="at">format =</span> <span class="st">&quot;csv&quot;</span>)</span></code></pre></div>
 </div>
 
 
